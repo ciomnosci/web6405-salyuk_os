@@ -1,5 +1,3 @@
-// Простой учебный сервер без сторонних библиотек.
-// Запуск из корня репозитория: node lab4/server.js
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -18,25 +16,19 @@ http.createServer((request, response) => {
 
     if (request.method === "POST" && url.pathname === "/api/complaints") {
         let body = "";
+
+        request.setEncoding("utf8");
+
         request.on("data", (chunk) => {
             body += chunk;
-            if (body.length > 10000) request.destroy();
         });
+
         request.on("end", () => {
-            try {
-                const complaint = JSON.parse(body);
-                if (!complaint.name || !complaint.email || !complaint.crime || complaint.agreement !== true) {
-                    response.writeHead(400);
-                    return response.end("Неполные данные");
-                }
-                console.log("Получена жалоба:", complaint);
-                response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-                response.end(JSON.stringify({ success: true }));
-            } catch {
-                response.writeHead(400);
-                response.end("Неверный JSON");
-            }
+            console.log("Получена жалоба:", body);
+            response.writeHead(200);
+            response.end("OK");
         });
+
         return;
     }
 
@@ -45,21 +37,22 @@ http.createServer((request, response) => {
         return response.end("Метод не поддерживается");
     }
 
-    const name = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
+    const name = url.pathname === "/" ? "/index.html" : url.pathname;
     const file = path.resolve(__dirname, "." + name);
-    if (!file.startsWith(__dirname + path.sep)) {
-        response.writeHead(403);
-        return response.end("Доступ запрещён");
-    }
 
     fs.readFile(file, (error, contents) => {
         if (error) {
             response.writeHead(404);
-            return response.end("Страница не найдена");
+            return response.end("Файл не найден");
         }
-        response.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" });
+
+        response.writeHead(200, {
+            "Content-Type": types[path.extname(file)]
+        });
+
         response.end(contents);
     });
+
 }).listen(port, () => {
     console.log(`Сайт Чепы: http://localhost:${port}`);
 });
