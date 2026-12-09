@@ -1,4 +1,3 @@
-// Класс из задания: конструктор + форматированный вывод в консоль.
 class Complaint {
     constructor(name, email, crime, message, agreement) {
         this.name = name;
@@ -39,22 +38,20 @@ form.addEventListener("submit", async (event) => {
     result.className = "form-result";
     button.disabled = true;
 
-    try {
-        const response = await fetch("/api/complaints", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(complaint)
-        });
+    const response = await fetch("/api/complaints", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(complaint)
+});
 
-        if (!response.ok) throw new Error("Сервер не принял запрос");
-        result.textContent = "Жалоба отправлена! Чепа обязательно сделает вид, что ничего не было.";
-        result.className = "form-result success";
-        form.reset();
-    } catch (error) {
-        result.textContent = "Не удалось отправить. Откройте сайт через команду: node lab4/server.js";
-        result.className = "form-result error";
-        console.error(error);
-    } finally {
-        button.disabled = false;
-    }
+if (response.ok) {
+    result.textContent = "Жалоба отправлена!";
+    result.className = "form-result success";
+    form.reset();
+} else {
+    result.textContent = "Ошибка отправки";
+    result.className = "form-result error";
+}
+
+button.disabled = false;
 });
