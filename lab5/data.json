@@ -1,0 +1,28 @@
+{
+    "/api/rating": {
+        "get": {
+            "data": [
+                {
+                    "place": 3,
+                    "crime": "Порванные шторы",
+                    "damage": "Максимальный"
+                },
+                {
+                    "place": 2,
+                    "crime": "Тащит всё в рот",
+                    "damage": "Высокий"
+                },
+                {
+                    "place": 1,
+                    "crime": "Падение в унитаз",
+                    "damage": "Катастрофа"
+                }
+            ]
+        }
+    },
+    "/api/complaints": {
+        "post": {
+            "success": true
+        }
+    }
+}
